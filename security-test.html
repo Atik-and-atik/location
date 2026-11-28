@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone Security Lab</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  padding: 20px;
+}
+.card {
+  background: #1e293b;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+button {
+  padding: 13px;
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+}
+p { overflow-wrap: anywhere; }
+.result { color: #86efac; }
+</style>
+</head>
+
+<body>
+
+<h2>🔐 iPhone Security Lab</h2>
+<p>GPS & Network Analyzer</p>
+
+<div class="card">
+<h3>📍 GPS Location Test</h3>
+<button onclick="getLocation()">Check My Location</button>
+<div id="gps" class="result">
+Waiting for your permission...
+</div>
+</div>
+
+<div class="card">
+<h3>🌐 Network Test</h3>
+<button onclick="checkNetwork()">Check Network</button>
+<div id="network" class="result"></div>
+</div>
+
+<div class="card">
+<h3>📱 Browser Information</h3>
+<div id="device"></div>
+</div>
+
+<script>
+
+function getLocation() {
+  const output = document.getElementById("gps");
+
+  if (!navigator.geolocation) {
+    output.innerText = "Location API not supported.";
+    return;
+  }
+
+  output.innerText = "Requesting location permission...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      output.innerHTML =
+        "Latitude: " + position.coords.latitude +
+        "<br>Longitude: " + position.coords.longitude +
+        "<br>Accuracy: " + position.coords.accuracy + " meters" +
+        "<br>Time: " + new Date(position.timestamp).toLocaleString();
+    },
+    function(error) {
+      output.innerText = "Location unavailable: " + error.message;
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
+}
+
+function checkNetwork() {
+  const output = document.getElementById("network");
+  const connection =
+    navigator.connection ||
+    navigator.mozConnection ||
+    navigator.webkitConnection;
+
+  output.innerHTML =
+    "Online: " + navigator.onLine +
+    "<br>Connection type: " +
+    (connection?.type || "Not exposed by browser") +
+    "<br>Effective type: " +
+    (connection?.effectiveType || "Not exposed by browser");
+}
+
+document.getElementById("device").innerHTML =
+  "Browser: " + navigator.userAgent +
+  "<br>Language: " + navigator.language +
+  "<br>Timezone: " +
+  Intl.DateTimeFormat().resolvedOptions().timeZone +
+  "<br>Screen: " +
+  screen.width + " × " + screen.height;
+
+checkNetwork();
+
+</script>
+</body>
+</html>
